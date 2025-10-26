@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест компонентов</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .tab-button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            background-color: #333;
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        .tab-button:hover {
+            background-color: #444;
+        }
+        
+        .tab-button.active {
+            background-color: #007bff;
+        }
+        
+        .form-container {
+            background-color: #2d2d2d;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            width: 100%;
+        }
+        
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #444;
+            border-radius: 6px;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-size: 16px;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        
+        .password-container {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 5px;
+            z-index: 2;
+        }
+        
+        .submit-button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background-color: #007bff;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .submit-button:hover {
+            background-color: #0056b3;
+        }
+        
+        .register-button {
+            background-color: #28a745;
+        }
+        
+        .register-button:hover {
+            background-color: #1e7e34;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const Login = () => {
+          const [formData, setFormData] = React.useState({
+            username: '',
+            password: ''
+          });
+
+          const handleChange = (e) => {
+            const { name, value } = e.target;
+            setFormData(prev => ({ ...prev, [name]: value }));
+          };
+
+          const handleSubmit = (e) => {
+            e.preventDefault();
+            alert('Логин: ' + formData.username);
+          };
+
+          return (
+            <div className="form-container">
+              <h2>Вход</h2>
+              <form onSubmit={handleSubmit}>
+                <div className="input-group">
+                  <input 
+                    type="text" 
+                    name="username" 
+                    placeholder="Имя пользователя" 
+                    value={formData.username} 
+                    onChange={handleChange}
+                    className="input-field"
+                  />
+                </div>
+                <div className="input-group">
+                  <input 
+                    type="password" 
+                    name="password" 
+                    placeholder="Пароль" 
+                    value={formData.password} 
+                    onChange={handleChange}
+                    className="input-field"
+                  />
+                </div>
+                <button type="submit" className="submit-button">Войти</button>
+              </form>
+            </div>
+          );
+        };
+
+        const Register = () => {
+          const [formData, setFormData] = React.useState({
+            username: '',
+            email: '',
+            password: ''
+          });
+          const [showPassword, setShowPassword] = React.useState(false);
+
+          const handleChange = (e) => {
+            const { name, value } = e.target;
+            setFormData(prev => ({ ...prev, [name]: value }));
+          };
+
+          const handleSubmit = (e) => {
+            e.preventDefault();
+            alert('Регистрация: ' + formData.username);
+          };
+
+          return (
+            <div className="form-container">
+              <h2>Регистрация</h2>
+              <form onSubmit={handleSubmit}>
+                <div className="input-group">
+                  <input 
+                    type="text" 
+                    name="username" 
+                    placeholder="Имя пользователя" 
+                    value={formData.username} 
+                    onChange={handleChange}
+                    className="input-field"
+                  />
+                </div>
+                <div className="input-group">
+                  <input 
+                    type="email" 
+                    name="email" 
+                    placeholder="Email" 
+                    value={formData.email} 
+                    onChange={handleChange}
+                    className="input-field"
+                  />
+                </div>
+                <div className="input-group">
+                  <div className="password-container">
+                    <input 
+                      type={showPassword ? 'text' : 'password'} 
+                      name="password" 
+                      placeholder="Пароль" 
+                      value={formData.password} 
+                      onChange={handleChange}
+                      className="input-field"
+                      style={{paddingRight: '50px'}}
+                    />
+                    <button 
+                      type="button" 
+                      onClick={() => setShowPassword(!showPassword)} 
+                      className="toggle-password"
+                    >
+                      {showPassword ? '👁️' : '👁️‍🗨️'}
+                    </button>
+                  </div>
+                </div>
+                <button type="submit" className="submit-button register-button">Зарегистрироваться</button>
+              </form>
+            </div>
+          );
+        };
+
+        const App = () => {
+          const [currentForm, setCurrentForm] = React.useState('login');
+
+          return (
+            <div className="app-container">
+              <div className="tab-buttons">
+                <button 
+                  onClick={() => setCurrentForm('login')}
+                  className={`tab-button ${currentForm === 'login' ? 'active' : ''}`}
+                >
+                  Вход
+                </button>
+                <button 
+                  onClick={() => setCurrentForm('register')}
+                  className={`tab-button ${currentForm === 'register' ? 'active' : ''}`}
+                >
+                  Регистрация
+                </button>
+              </div>
+              {currentForm === 'login' ? <Login /> : <Register />}
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
