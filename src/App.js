@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './components/Login';
 import Register from './components/Register';
 import Dashboard from './components/Dashboard';
@@ -25,11 +26,7 @@ const App = () => {
     setCurrentForm('login');
   };
 
-  if (isLoggedIn && currentUser) {
-    return <Dashboard currentUser={currentUser} onLogout={handleLogout} />;
-  }
-
-  return (
+  const AuthComponent = () => (
       <div className="app-container">
         <div className="tab-buttons">
           <button
@@ -50,6 +47,26 @@ const App = () => {
             : <Register onRegister={handleRegister} />
         }
       </div>
+  );
+
+  return (
+      <Router>
+        <Routes>
+          <Route path="/auth" element={<AuthComponent />} />
+
+          <Route path="/table" element={
+            isLoggedIn ? (
+                <Dashboard currentUser={currentUser} onLogout={handleLogout} />
+            ) : (
+                <Navigate to="/auth" replace />
+            )
+          } />
+
+          <Route path="/" element={<Navigate to="/auth" replace />} />
+
+          <Route path="*" element={<Navigate to="/auth" replace />} />
+        </Routes>
+      </Router>
   );
 };
 

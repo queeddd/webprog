@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import '../auth.css';
 
 const Login = ({ onLogin }) => {
@@ -7,6 +8,7 @@ const Login = ({ onLogin }) => {
     password: ''
   });
   const [error, setError] = useState('');
+  const navigate = useNavigate(); // Добавляем навигацию
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -26,8 +28,10 @@ const Login = ({ onLogin }) => {
       onLogin({
         username: formData.username,
         email: 'user@example.com',
-        loginTime: new Date().toLocaleString('ru-RU')
+        loginTime: new Date().toLocaleString()
       });
+
+      navigate('/table');
     } else {
       setError('Неверные учетные данные');
     }
@@ -39,32 +43,26 @@ const Login = ({ onLogin }) => {
         {error && <div className="error-message">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="input-group">
-            <label htmlFor="username">Имя пользователя</label>
             <input
                 type="text"
-                id="username"
                 name="username"
-                placeholder="Введите имя пользователя"
+                placeholder="Имя пользователя"
                 value={formData.username}
                 onChange={handleChange}
                 className="input-field"
             />
           </div>
           <div className="input-group">
-            <label htmlFor="password">Пароль</label>
-            <div className="password-container">
-              <input
-                  type="password"
-                  id="password"
-                  name="password"
-                  placeholder="Введите пароль"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="input-field"
-              />
-            </div>
+            <input
+                type="password"
+                name="password"
+                placeholder="Пароль"
+                value={formData.password}
+                onChange={handleChange}
+                className="input-field"
+            />
           </div>
-          <button type="submit" className="submit-button">Войти в систему</button>
+          <button type="submit" className="submit-button">Войти</button>
         </form>
       </div>
   );

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import '../auth.css';
 
 const Register = ({ onRegister }) => {
@@ -9,6 +10,7 @@ const Register = ({ onRegister }) => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const navigate = useNavigate(); // Добавляем навигацию
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -30,16 +32,17 @@ const Register = ({ onRegister }) => {
     }
 
     if (!formData.email.includes('@')) {
-      setError('Введите корректный email адрес');
+      setError('Введите корректный email');
       return;
     }
 
     onRegister({
       username: formData.username,
       email: formData.email,
-      isNewUser: true,
-      loginTime: new Date().toLocaleString('ru-RU')
+      isNewUser: true
     });
+
+    navigate('/table');
   };
 
   return (
@@ -48,37 +51,31 @@ const Register = ({ onRegister }) => {
         {error && <div className="error-message">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="input-group">
-            <label htmlFor="username">Имя пользователя</label>
             <input
                 type="text"
-                id="username"
                 name="username"
-                placeholder="Придумайте имя пользователя"
+                placeholder="Имя пользователя"
                 value={formData.username}
                 onChange={handleChange}
                 className="input-field"
             />
           </div>
           <div className="input-group">
-            <label htmlFor="email">Email адрес</label>
             <input
                 type="email"
-                id="email"
                 name="email"
-                placeholder="Введите ваш email"
+                placeholder="Email"
                 value={formData.email}
                 onChange={handleChange}
                 className="input-field"
             />
           </div>
           <div className="input-group">
-            <label htmlFor="password">Пароль</label>
             <div className="password-container">
               <input
                   type={showPassword ? 'text' : 'password'}
-                  id="password"
                   name="password"
-                  placeholder="Придумайте пароль (минимум 6 символов)"
+                  placeholder="Пароль"
                   value={formData.password}
                   onChange={handleChange}
                   className="input-field"
@@ -88,15 +85,11 @@ const Register = ({ onRegister }) => {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="toggle-password"
-                  aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
               >
-                {showPassword ? '👁️' : '👁️‍🗨️'}
               </button>
             </div>
           </div>
-          <button type="submit" className="submit-button register-button">
-            Зарегистрироваться
-          </button>
+          <button type="submit" className="submit-button register-button">Зарегистрироваться</button>
         </form>
       </div>
   );
