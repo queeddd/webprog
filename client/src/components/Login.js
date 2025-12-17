@@ -12,7 +12,7 @@ const Login = ({ onLogin }) => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const API_URL = 'http://localhost:5000'; // Базовый URL сервера
+  const API_URL = 'http://localhost:5000';
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -32,22 +32,34 @@ const Login = ({ onLogin }) => {
     }
 
     try {
+      // Отправляем POST-запрос на сервер с включением куки
       const response = await axios.post(`${API_URL}/login`, {
         username: formData.username,
         password: formData.password
+      }, {
+        withCredentials: true // ОБЯЗАТЕЛЬНО для сессий!
       });
 
       console.log('Ответ от сервера:', response.data);
 
       if (response.data.success) {
+        // Передаем данные пользователя в App.js
         onLogin(response.data.user);
+        // Редирект на таблицу
         navigate('/table');
       } else {
         setError(response.data.message || 'Ошибка авторизации');
       }
     } catch (err) {
       console.error('Ошибка при входе:', err);
-      setError(err.response?.data?.message || 'Ошибка соединения с сервером');
+      // Проверяем разные типы ошибок
+      if (err.response && err.response.status === 401) {
+        setError('Неверное имя пользователя или пароль');
+      } else if (err.response && err.response.status === 400) {
+        setError(err.response.data.message || 'Ошибка валидации');
+      } else {
+        setError('Ошибка соединения с сервером');
+      }
     } finally {
       setLoading(false);
     }
@@ -59,10 +71,12 @@ const Login = ({ onLogin }) => {
         {error && <div className="error-message">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="input-group">
+            <label htmlFor="username">Имя пользователя</label>
             <input
                 type="text"
+                id="username"
                 name="username"
-                placeholder="Имя пользователя"
+                placeholder="Введите имя пользователя"
                 value={formData.username}
                 onChange={handleChange}
                 className="input-field"
@@ -70,10 +84,12 @@ const Login = ({ onLogin }) => {
             />
           </div>
           <div className="input-group">
+            <label htmlFor="password">Пароль</label>
             <input
                 type="password"
+                id="password"
                 name="password"
-                placeholder="Пароль"
+                placeholder="Введите пароль"
                 value={formData.password}
                 onChange={handleChange}
                 className="input-field"
@@ -85,7 +101,7 @@ const Login = ({ onLogin }) => {
               className="submit-button"
               disabled={loading}
           >
-            {loading ? 'Выполняется вход...' : 'Войти'}
+            {loading ? 'Выполняется вход...' : 'Войти в систему'}
           </button>
         </form>
       </div>

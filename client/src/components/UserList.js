@@ -4,10 +4,10 @@ const UserList = ({ users }) => {
     if (!users || users.length === 0) {
         return (
             <div className="no-users">
-                <h4>Нет данных о пользователях</h4>
+                <h4>📭 Нет данных о пользователях</h4>
                 <p>Список пользователей пуст или данные не загружены.</p>
                 <p style={{ fontSize: '12px', color: '#999' }}>
-                    Проверьте подключение к серверу или попробуйте обновить страницу.
+                    Возможно, требуется авторизация или сервер недоступен.
                 </p>
             </div>
         );
@@ -16,13 +16,14 @@ const UserList = ({ users }) => {
     return (
         <div className="user-list-container">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-                <h3>Зарегистрированные пользователи</h3>
+                <h3>Зарегистрированные пользователи (с сервера)</h3>
                 <span style={{
-                    background: '#e8f4fd',
-                    color: '#3498db',
+                    background: '#2c3e50',
+                    color: 'white',
                     padding: '5px 10px',
                     borderRadius: '20px',
-                    fontSize: '14px'
+                    fontSize: '14px',
+                    fontWeight: 'bold'
                 }}>
           Всего: {users.length}
         </span>
@@ -38,12 +39,13 @@ const UserList = ({ users }) => {
                             {user.email && <span className="user-email">{user.email}</span>}
                             {user.registeredAt && (
                                 <span style={{ fontSize: '12px', color: '#95a5a6', marginTop: '3px' }}>
-                  Зарегистрирован: {new Date(user.registeredAt).toLocaleDateString()}
+                  📅 Зарегистрирован: {new Date(user.registeredAt).toLocaleDateString('ru-RU')}
                 </span>
                             )}
                         </div>
                         <span className={`user-status ${user.isOnline ? 'online' : ''}`}>
               {user.isOnline ? '🟢 Онлайн' : '⚫ Офлайн'}
+                            {user.isOnline && <span style={{ fontSize: '10px', display: 'block' }}>активен</span>}
             </span>
                     </li>
                 ))}
