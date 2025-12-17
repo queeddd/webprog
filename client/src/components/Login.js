@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import '../auth.css';
 
 const Login = ({ onLogin }) => {
@@ -8,7 +9,10 @@ const Login = ({ onLogin }) => {
     password: ''
   });
   const [error, setError] = useState('');
-  const navigate = useNavigate(); // Добавляем навигацию
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const API_URL = 'http://localhost:5000'; // Базовый URL сервера
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -16,24 +20,36 @@ const Login = ({ onLogin }) => {
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError('');
 
     if (!formData.username.trim() || !formData.password.trim()) {
       setError('Пожалуйста, заполните все поля');
+      setLoading(false);
       return;
     }
 
-    if (formData.username && formData.password) {
-      onLogin({
+    try {
+      const response = await axios.post(`${API_URL}/login`, {
         username: formData.username,
-        email: 'user@example.com',
-        loginTime: new Date().toLocaleString()
+        password: formData.password
       });
 
-      navigate('/table');
-    } else {
-      setError('Неверные учетные данные');
+      console.log('Ответ от сервера:', response.data);
+
+      if (response.data.success) {
+        onLogin(response.data.user);
+        navigate('/table');
+      } else {
+        setError(response.data.message || 'Ошибка авторизации');
+      }
+    } catch (err) {
+      console.error('Ошибка при входе:', err);
+      setError(err.response?.data?.message || 'Ошибка соединения с сервером');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -50,6 +66,7 @@ const Login = ({ onLogin }) => {
                 value={formData.username}
                 onChange={handleChange}
                 className="input-field"
+                disabled={loading}
             />
           </div>
           <div className="input-group">
@@ -60,9 +77,16 @@ const Login = ({ onLogin }) => {
                 value={formData.password}
                 onChange={handleChange}
                 className="input-field"
+                disabled={loading}
             />
           </div>
-          <button type="submit" className="submit-button">Войти</button>
+          <button
+              type="submit"
+              className="submit-button"
+              disabled={loading}
+          >
+            {loading ? 'Выполняется вход...' : 'Войти'}
+          </button>
         </form>
       </div>
   );
